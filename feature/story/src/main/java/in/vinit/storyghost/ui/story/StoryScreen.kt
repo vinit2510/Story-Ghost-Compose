@@ -60,9 +60,10 @@ import coil3.request.crossfade
 import `in`.vinit.storyghost.core.analytics.AnalyticsEvent
 import `in`.vinit.storyghost.core.analytics.LocalAnalyticsLogger
 import `in`.vinit.storyghost.core.ui.R
-import `in`.vinit.storyghost.data.model.UserStoryResponse
-import `in`.vinit.storyghost.data.model.UserStoryResponse.ReelsMedia
-import `in`.vinit.storyghost.data.model.UserStoryResponse.ReelsMedia.Item
+import `in`.vinit.storyghost.data.model.StoryMediaUiModel
+import `in`.vinit.storyghost.data.model.StoryMentionUiModel
+import `in`.vinit.storyghost.data.model.StoryReelUiModel
+import `in`.vinit.storyghost.data.model.StoryUser
 import `in`.vinit.storyghost.ui.UiState
 import `in`.vinit.storyghost.ui.component.ErrorPlaceholder
 import `in`.vinit.storyghost.ui.component.VideoPlayer
@@ -140,7 +141,7 @@ fun StoryScreen(
                             onHighlightClick = onHighlightClick,
                             onDownloadClick = { item, onSuccess ->
                                 analyticsLogger.logEvent(AnalyticsEvent.STORY_DOWNLOAD)
-                                viewModel.downloadStory(item, state.data.user?.username, onSuccess)
+                                viewModel.downloadStory(item, state.data.user.username, onSuccess)
                             },
                             onShowAd = viewModel::showAd,
                             onMentionClick = { username ->
@@ -160,18 +161,18 @@ fun StoryScreen(
 
 @Composable
 fun StoryContent(
-    reel: ReelsMedia,
+    reel: StoryReelUiModel,
     isHighlight: Boolean,
     isPremium: Boolean,
     initialPage: Int,
     onPageChanged: (Int) -> Unit,
     onHighlightClick: (userId: String, userName: String) -> Unit,
-    onDownloadClick: (Item, () -> Unit) -> Unit,
+    onDownloadClick: (StoryMediaUiModel, () -> Unit) -> Unit,
     onShowAd: (Activity) -> Unit,
     onMentionClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val stories = reel.items.orEmpty()
+    val stories = reel.items
     val pagerState = rememberPagerState(
         initialPage = initialPage,
         pageCount = { stories.size }
@@ -254,15 +255,15 @@ fun StoryContent(
 
 @Composable
 fun StoryPage(
-    user: UserStoryResponse.User?,
-    data: Item,
+    user: StoryUser?,
+    data: StoryMediaUiModel,
     currentCount: Int,
     totalCount: Int,
     isHighlight: Boolean,
     isPremium: Boolean,
     isActive: Boolean,
     onHighlightClick: (userId: String, userName: String) -> Unit,
-    onDownloadClick: (Item, () -> Unit) -> Unit,
+    onDownloadClick: (StoryMediaUiModel, () -> Unit) -> Unit,
     onShowAd: (Activity) -> Unit,
     onMentionClick: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -286,26 +287,19 @@ fun StoryPage(
     val selectedMentionIndex = remember(data) { mutableIntStateOf(-1) }
     var isShimmeringMentions by remember(data) { mutableStateOf(false) }
 
-    val mentionList = remember(data) {
-        data.storyBloksStickers?.filter {
-            !it.bloksSticker?.stickerData?.igMention?.username.isNullOrEmpty()
-        } ?: emptyList()
-    }
+    val mentionList = data.mentions
 
     val timestampText = remember(data.takenAt, context) {
         data.takenAt?.let { formatStoryTimestamp(context, it) } ?: ""
     }
 
-    val storyImageUrl = remember(data) {
-        data.imageVersions2?.candidates?.firstOrNull()?.url
-    }
-    val storyImageRequest = remember(storyImageUrl, context) {
-        storyImageUrl?.let {
+    val storyImageRequest = remember(data.mediaUrl, context) {
+        if (data.mediaUrl.isNotEmpty()) {
             ImageRequest.Builder(context)
-                .data(it)
+                .data(data.mediaUrl)
                 .crossfade(true)
                 .build()
-        }
+        } else null
     }
 
     val ownerImageUrl = remember(user) {
@@ -370,10 +364,9 @@ fun StoryPage(
                     val containerHeight = maxHeight
 
                     // 1. Image / Video Player rendering
-                    if (data.mediaType == 2) {
-                        val videoUrl = data.videoVersions?.firstOrNull()?.url ?: ""
+                    if (data.isVideo) {
                         VideoPlayer(
-                            videoUrl = videoUrl,
+                            videoUrl = data.mediaUrl,
                             isActive = isActive,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -437,18 +430,17 @@ fun StoryPage(
                     }
 
                     // 5. Active Mention overlay positioned relatively
-                    activeMention?.let { sticker ->
+                    activeMention?.let { mention ->
                         val density = LocalDensity.current
                         val containerWidthPx = with(density) { containerWidth.toPx() }
                         val containerHeightPx = with(density) { containerHeight.toPx() }
 
-                        val xPos = sticker.x.toFloat() * containerWidthPx
-                        val yPos = sticker.y.toFloat() * containerHeightPx
+                        val xPos = mention.x.toFloat() * containerWidthPx
+                        val yPos = mention.y.toFloat() * containerHeightPx
 
-                        val mention = sticker.bloksSticker?.stickerData?.igMention
                         MentionPopup(
-                            username = mention?.username ?: "",
-                            fullName = mention?.fullName ?: "",
+                            username = mention.username,
+                            fullName = mention.fullName,
                             xOffset = xPos,
                             yOffset = yPos,
                             onDismiss = {
@@ -456,7 +448,7 @@ fun StoryPage(
                             },
                             onClick = {
                                 analyticsLogger.logEvent(AnalyticsEvent.OPEN_ACCOUNT)
-                                onMentionClick(mention?.username ?: "")
+                                onMentionClick(mention.username)
                             }
                         )
                     }
@@ -546,7 +538,7 @@ fun StoryPage(
                         verticalArrangement = Arrangement.spacedBy(5.dp),
                         modifier = Modifier.clickable {
                             user?.let { u ->
-                                onHighlightClick(u.id ?: u.pk ?: "", u.username ?: "")
+                                onHighlightClick(u.id.orEmpty(), u.username.orEmpty())
                             }
                         }
                     ) {
@@ -663,39 +655,24 @@ private fun openInstagramAccount(context: Context, username: String, accountUrlT
 @Preview(showBackground = true)
 @Composable
 fun StoryPagePreview() {
-    val mockItem = Item(
+    val mockItem = StoryMediaUiModel(
         id = "12345",
-        mediaType = 1,
+        isVideo = false,
+        mediaUrl = "https://example.com/story.jpg",
         takenAt = 1680000000L,
-        user = Item.ItemUser(
-            id = "owner_id"
-        ),
-        imageVersions2 = UserStoryResponse.ImageVersions(
-            candidates = listOf(
-                UserStoryResponse.ImageVersions.Candidate(
-                    url = "https://example.com/story.jpg"
-                )
-            )
-        ),
-        storyBloksStickers = listOf(
-            UserStoryResponse.StoryBloksSticker(
+        mentions = listOf(
+            StoryMentionUiModel(
+                username = "janedoe",
+                fullName = "Jane Doe",
                 x = 0.5,
-                y = 0.5,
-                bloksSticker = UserStoryResponse.StoryBloksSticker.BloksSticker(
-                    stickerData = UserStoryResponse.StoryBloksSticker.BloksSticker.StickerData(
-                        igMention = UserStoryResponse.StoryBloksSticker.BloksSticker.StickerData.IgMention(
-                            username = "janedoe",
-                            fullName = "Jane Doe"
-                        )
-                    )
-                )
+                y = 0.5
             )
         )
     )
 
     StoryGhostTheme {
         StoryPage(
-            user = UserStoryResponse.User(
+            user = StoryUser(
                 id = "mock_user",
                 username = "johndoe",
                 profilePicUrl = "https://example.com/pic.jpg"

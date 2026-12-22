@@ -7,6 +7,8 @@ data class AppConfig(
     val baseUrl: String,
     val iBaseUrl: String,
     val isMock: Boolean,
+    val mockUserId: String = "",
+    val mockSessionId: String = "",
     val docIdStoryAndHighlight: String,
     val qhHighlightList: String,
     val qhUserInfo: String,

@@ -3,7 +3,7 @@
     {
       "id": "highlight:111",
       "latest_reel_media": 1712345678,
-      "seen": 0,
+      "seen": null,
       "can_reply": false,
       "can_reshare": false,
       "reel_type": "highlight_reel",
@@ -22,7 +22,7 @@
     {
       "id": "highlight:222",
       "latest_reel_media": 1712345679,
-      "seen": 0,
+      "seen": null,
       "can_reply": false,
       "can_reshare": false,
       "reel_type": "highlight_reel",
@@ -39,6 +39,10 @@
       "media_count": 3
     }
   ],
-  "show_empty_state": false,
+  "cursor": null,
+  "has_fetched_all_remaining_highlights": null,
+  "last_paginated_highlights_node_edited_at_ts": null,
+  "highlights_tray_type": "DEFAULT",
+  "suggested_highlights": {},
   "status": "ok"
 }

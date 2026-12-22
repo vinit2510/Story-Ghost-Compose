@@ -59,7 +59,7 @@ class LogoutDialogViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state is UiState.Success)
         val loadedUser = (state as UiState.Success).data
-        assertEquals("cached_user", loadedUser?.user?.username)
+        assertEquals("cached_user", loadedUser?.username)
         coVerify(exactly = 0) { userRepository.getUserInfoByUserId(any()) }
     }
 
@@ -83,7 +83,7 @@ class LogoutDialogViewModelTest {
             assertTrue(state is UiState.Success)
             assertEquals(
                 "remote_user",
-                (state as UiState.Success).data?.user?.username
+                (state as UiState.Success).data?.username
             )
             coVerify(exactly = 1) { userRepository.getUserInfoByUserId("999") }
             coVerify(exactly = 1) { localStorage.saveUserData(any()) }
@@ -108,7 +108,7 @@ class LogoutDialogViewModelTest {
 
             val state = viewModel.uiState.value
             assertTrue(state is UiState.Success)
-            assertEquals("fresh_user", (state as UiState.Success).data?.user?.username)
+            assertEquals("fresh_user", (state as UiState.Success).data?.username)
             coVerify(exactly = 1) { userRepository.getUserInfoByUserId("999") }
             coVerify(exactly = 1) { localStorage.saveUserData(any()) }
         }

@@ -168,11 +168,9 @@ class HomeViewModelTest {
         } returns FollowingResponse(users = emptyList())
         val searchResults = SearchUserResponse(
             users = listOf(
-                SearchUserResponse.Data(
-                    user = SearchUserResponse.Data.User(
-                        id = "remote_id_1",
-                        username = "remote_user"
-                    )
+                SearchUserResponse.User(
+                    id = "remote_id_1",
+                    username = "remote_user"
                 )
             )
         )
@@ -406,9 +404,9 @@ class HomeViewModelTest {
         coEvery { storyRepository.getFollowing("user_123", null) } returns FollowingResponse(users = emptyList())
         val searchResults = SearchUserResponse(
             users = listOf(
-                SearchUserResponse.Data(user = SearchUserResponse.Data.User(id = "dup_remote", username = "user_a")),
-                SearchUserResponse.Data(user = SearchUserResponse.Data.User(id = "dup_remote", username = "user_a")),
-                SearchUserResponse.Data(user = SearchUserResponse.Data.User(id = "unique_remote", username = "user_b"))
+                SearchUserResponse.User(id = "dup_remote", username = "user_a"),
+                SearchUserResponse.User(id = "dup_remote", username = "user_a"),
+                SearchUserResponse.User(id = "unique_remote", username = "user_b")
             )
         )
         coEvery { userRepository.searchUsersByQuery("test") } returns searchResults

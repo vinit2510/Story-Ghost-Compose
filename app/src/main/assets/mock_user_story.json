@@ -1,24 +1,25 @@
 {
-  "reels_media": [
-    {
-      "id": "111111",
+  "reels": {
+    "111111": {
+      "id": 111111,
       "user": {
         "id": "111111",
         "username": "ghost_hunter",
         "profile_pic_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80",
-        "pk": "111111",
+        "pk": 111111,
+        "pk_id": "111111",
         "is_verified": true
       },
       "items": [
         {
-          "id": "story_img_1",
-          "pk": "story_img_1",
+          "id": "1001_111111",
+          "pk": 1001,
           "media_type": 1,
           "taken_at": 1784557520,
           "user": {
             "id": "111111",
-            "pk": "111111",
-            "is_verified": true
+            "pk": 111111,
+            "is_private": false
           },
           "image_versions2": {
             "candidates": [
@@ -29,33 +30,33 @@
               }
             ]
           },
-          "video_versions": null,
-          "story_bloks_stickers": [
+          "reel_mentions": [
             {
               "x": 0.5,
               "y": 0.5,
               "width": 0.3,
               "height": 0.05,
-              "bloks_sticker": {
-                "sticker_data": {
-                  "ig_mention": {
-                    "username": "spooky_stories",
-                    "full_name": "Spooky Stories Daily"
-                  }
-                }
+              "is_hidden": 0,
+              "display_type": "mention_username",
+              "user": {
+                "id": "222222",
+                "pk": 222222,
+                "pk_id": "222222",
+                "username": "spooky_stories",
+                "full_name": "Spooky Stories Daily"
               }
             }
           ]
         },
         {
-          "id": "story_vid_1",
-          "pk": "story_vid_1",
+          "id": "1002_111111",
+          "pk": 1002,
           "media_type": 2,
           "taken_at": 1784557620,
           "user": {
             "id": "111111",
-            "pk": "111111",
-            "is_verified": true
+            "pk": 111111,
+            "is_private": false
           },
           "image_versions2": {
             "candidates": [
@@ -72,25 +73,27 @@
               "type": 101
             }
           ],
-          "story_bloks_stickers": [
+          "reel_mentions": [
             {
               "x": 0.3,
               "y": 0.4,
               "width": 0.25,
               "height": 0.05,
-              "bloks_sticker": {
-                "sticker_data": {
-                  "ig_mention": {
-                    "username": "janedoe",
-                    "full_name": "Jane Doe"
-                  }
-                }
+              "is_hidden": 0,
+              "display_type": "mention_username",
+              "user": {
+                "id": "333333",
+                "pk": 333333,
+                "pk_id": "333333",
+                "username": "janedoe",
+                "full_name": "Jane Doe"
               }
             }
           ]
         }
       ]
     }
-  ],
+  },
+  "should_pin_ai_content_label": false,
   "status": "ok"
 }

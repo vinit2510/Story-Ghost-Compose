@@ -28,7 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.vinit.storyghost.core.ui.R
-import `in`.vinit.storyghost.data.model.HighlightsResponse
+import `in`.vinit.storyghost.data.model.HighlightItemUiModel
 import `in`.vinit.storyghost.ui.UiState
 import `in`.vinit.storyghost.ui.component.ErrorPlaceholder
 import `in`.vinit.storyghost.ui.component.MediaGridItem
@@ -65,7 +65,7 @@ fun HighlightScreen(
 @Composable
 fun HighlightContent(
     userName: String,
-    uiState: UiState<List<HighlightsResponse.TrayItem>>,
+    uiState: UiState<List<HighlightItemUiModel>>,
     onBackClick: () -> Unit,
     onHighlightClick: (String) -> Unit,
     onRetryClick: () -> Unit,
@@ -142,13 +142,11 @@ fun HighlightContent(
                     if (uiState is UiState.Loading) {
                         storyGridShimmerItems()
                     } else if (uiState is UiState.Success) {
-                        items(uiState.data, key = { it.id ?: it.hashCode() }) { item ->
+                        items(uiState.data, key = { it.id.ifEmpty { it.hashCode().toString() } }) { item ->
                             MediaGridItem(
-                                title = item.title ?: "",
-                                coverUrl = item.coverMedia?.croppedImageVersion?.url
-                                    ?: item.coverMedia?.fullImageVersion?.url
-                                    ?: "",
-                                onClick = { item.id?.let { onHighlightClick(it) } }
+                                title = item.title,
+                                coverUrl = item.coverUrl,
+                                onClick = { if (item.id.isNotEmpty()) onHighlightClick(item.id) }
                             )
                         }
                     }
@@ -190,23 +188,15 @@ fun HighlightScreenEmptyPreview() {
 @Composable
 fun HighlightScreenSuccessPreview() {
     val mockItems = listOf(
-        HighlightsResponse.TrayItem(
+        HighlightItemUiModel(
             id = "highlight:1",
             title = "Summer",
-            coverMedia = HighlightsResponse.TrayItem.CoverMedia(
-                croppedImageVersion = HighlightsResponse.TrayItem.CoverMedia.ImageVersion(
-                    url = "https://example.com/summer.jpg"
-                )
-            )
+            coverUrl = "https://example.com/summer.jpg"
         ),
-        HighlightsResponse.TrayItem(
+        HighlightItemUiModel(
             id = "highlight:2",
             title = "Work",
-            coverMedia = HighlightsResponse.TrayItem.CoverMedia(
-                croppedImageVersion = HighlightsResponse.TrayItem.CoverMedia.ImageVersion(
-                    url = "https://example.com/work.jpg"
-                )
-            )
+            coverUrl = "https://example.com/work.jpg"
         )
     )
     StoryGhostTheme {

@@ -9,8 +9,9 @@ import `in`.vinit.storyghost.core.common.storage.LocalStorage
 import `in`.vinit.storyghost.core.network.makeApiCall
 import `in`.vinit.storyghost.core.play.InAppReviewManager
 import `in`.vinit.storyghost.data.downloads.DownloadsRepository
-import `in`.vinit.storyghost.data.model.UserStoryResponse.ReelsMedia
-import `in`.vinit.storyghost.data.model.UserStoryResponse.ReelsMedia.Item
+import `in`.vinit.storyghost.data.model.StoryMediaUiModel
+import `in`.vinit.storyghost.data.model.StoryReelUiModel
+import `in`.vinit.storyghost.data.model.toUiModel
 import `in`.vinit.storyghost.data.remote.config.RemoteConfigRepository
 import `in`.vinit.storyghost.data.story.StoryRepository
 import `in`.vinit.storyghost.ui.UiState
@@ -47,8 +48,8 @@ class StoryViewModel(
 
     var currentPageIndex = 0
 
-    private val _uiState = MutableStateFlow<UiState<ReelsMedia>>(UiState.Loading)
-    val uiState: StateFlow<UiState<ReelsMedia>> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow<UiState<StoryReelUiModel>>(UiState.Loading)
+    val uiState: StateFlow<UiState<StoryReelUiModel>> = _uiState.asStateFlow()
 
     val isPremium = localStorage.isPremium()
         .stateIn(
@@ -75,21 +76,15 @@ class StoryViewModel(
         return remoteConfigRepository.getInstagramAccountUrl()
     }
 
-    fun downloadStory(item: Item, username: String?, onSuccess: () -> Unit) {
-        val isVideo = item.mediaType == 2
-        val url = if (isVideo) {
-            item.videoVersions?.firstOrNull()?.url
-        } else {
-            item.imageVersions2?.candidates?.firstOrNull()?.url
-        }
-        if (url.isNullOrEmpty()) {
+    fun downloadStory(item: StoryMediaUiModel, username: String?, onSuccess: () -> Unit) {
+        if (item.mediaUrl.isEmpty()) {
             return
         }
         val safeUsername = username?.trim()?.ifEmpty { "instagram" } ?: "instagram"
-        val extension = if (isVideo) ".mp4" else ".jpg"
-        val filename = "${safeUsername}_story_${item.id ?: System.currentTimeMillis()}$extension"
+        val extension = if (item.isVideo) ".mp4" else ".jpg"
+        val filename = "${safeUsername}_story_${item.id.ifEmpty { System.currentTimeMillis().toString() }}$extension"
         val title = "@$safeUsername story"
-        downloadsRepository.downloadFile(url = url, filename = filename, title = title, onSuccess = onSuccess)
+        downloadsRepository.downloadFile(url = item.mediaUrl, filename = filename, title = title, onSuccess = onSuccess)
     }
 
     fun loadStories(storyId: String, isHighlight: Boolean) {
@@ -109,7 +104,7 @@ class StoryViewModel(
             val result = makeApiCall { storyRepository.getStoryByUserId(userId) }
             result.fold(
                 onSuccess = { data ->
-                    val reel = data.allReelsMedia.firstOrNull() ?: ReelsMedia(items = emptyList())
+                    val reel = data.toUiModel()
                     _uiState.update { UiState.Success(reel) }
                 },
                 onFailure = { ex ->
@@ -126,9 +121,8 @@ class StoryViewModel(
             val result = makeApiCall { storyRepository.getHighlightStoryByReelId(highlightId) }
             result.fold(
                 onSuccess = { data ->
-                    val reel = data.allReelsMedia.firstOrNull()
-                    val reversedReel = reel?.copy(items = reel.items?.reversed() ?: emptyList()) ?: ReelsMedia(items = emptyList())
-                    _uiState.update { UiState.Success(reversedReel) }
+                    val reel = data.toUiModel()
+                    _uiState.update { UiState.Success(reel) }
                 },
                 onFailure = { ex ->
                     logger.e(TAG, "loadHighlightStory: Failed to load highlight $highlightId", ex)
