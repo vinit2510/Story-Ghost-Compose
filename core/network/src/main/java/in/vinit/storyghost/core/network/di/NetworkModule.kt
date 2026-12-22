@@ -23,10 +23,7 @@ val networkModule = module {
             .followRedirects(false)
             .followSslRedirects(false)
             .addInterceptor(LoginInterceptor(localStorage, androidContext()))
-
-        if (appConfig.isMock) {
-            builder.addInterceptor(MockInterceptor(androidContext(), get()))
-        }
+            .addInterceptor(MockInterceptor(androidContext(), get()))
 
         if (appConfig.isDebug) {
             val loggingInterceptor = HttpLoggingInterceptor().apply {
