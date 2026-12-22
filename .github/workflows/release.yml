@@ -90,6 +90,8 @@ jobs:
           BASE_URL: ${{ secrets.BASE_URL }}
           I_BASE_URL: ${{ secrets.I_BASE_URL }}
           IS_MOCK: ${{ secrets.IS_MOCK }}
+          MOCK_USER_ID: ${{ secrets.MOCK_USER_ID }}
+          MOCK_SESSION_ID: ${{ secrets.MOCK_SESSION_ID }}
           QH_USER_INFO: ${{ secrets.QH_USER_INFO }}
           DOC_ID_STORY_AND_HIGHLIGHT: ${{ secrets.DOC_ID_STORY_AND_HIGHLIGHT }}
           QH_HIGHLIGHT_LIST: ${{ secrets.QH_HIGHLIGHT_LIST }}
@@ -101,7 +103,8 @@ jobs:
           FAN_REWARDED_INTERSTITIAL_AD_ID: ${{ secrets.FAN_REWARDED_INTERSTITIAL_AD_ID }}
         run: |
           set -euo pipefail
-          for v in BASE_URL I_BASE_URL IS_MOCK QH_USER_INFO DOC_ID_STORY_AND_HIGHLIGHT \
+          for v in BASE_URL I_BASE_URL IS_MOCK MOCK_USER_ID MOCK_SESSION_ID \
+                   QH_USER_INFO DOC_ID_STORY_AND_HIGHLIGHT \
                    QH_HIGHLIGHT_LIST FIREBASE_BASE64 ADMOB_APP_ID ADMOB_APP_OPEN_AD_ID \
                    ADMOB_INTERSTITIAL_AD_ID ADMOB_REWARDED_INTERSTITIAL_AD_ID \
                    FAN_REWARDED_INTERSTITIAL_AD_ID; do
