@@ -10,6 +10,8 @@ import `in`.vinit.storyghost.core.network.makeApiCall
 import `in`.vinit.storyghost.data.billing.BillingRepository
 import `in`.vinit.storyghost.data.model.StoryUser
 import `in`.vinit.storyghost.data.model.UserInfoResponse
+import `in`.vinit.storyghost.data.model.toActiveStoryUsers
+import `in`.vinit.storyghost.data.model.toStoryUsers
 import `in`.vinit.storyghost.data.story.StoryRepository
 import `in`.vinit.storyghost.data.user.UserRepository
 import `in`.vinit.storyghost.ui.UiState
@@ -174,17 +176,7 @@ class HomeViewModel(
                     nextMaxId = response.nextMaxId
                     hasMoreFollowings = response.hasMore == true && !nextMaxId.isNullOrEmpty()
 
-                    val newActiveStories = response.users
-                        ?.filter { (it.latestReelMedia ?: 0L) != 0L }
-                        ?.mapNotNull { user ->
-                            val id = user.id ?: user.pkId?.toString() ?: return@mapNotNull null
-                            StoryUser(
-                                id = id,
-                                username = user.username,
-                                profilePicUrl = user.profilePicUrl,
-                                isVerified = user.isVerified == true
-                            )
-                        } ?: emptyList()
+                    val newActiveStories = response.toActiveStoryUsers()
 
                     storyDataset.addAll(newActiveStories)
                     _storyList.update { UiState.Success(storyDataset.toList()) }
@@ -227,17 +219,7 @@ class HomeViewModel(
                     nextMaxId = response.nextMaxId
                     hasMoreFollowings = response.hasMore == true && !nextMaxId.isNullOrEmpty()
 
-                    val newActiveStories = response.users
-                        ?.filter { (it.latestReelMedia ?: 0L) != 0L }
-                        ?.mapNotNull { user ->
-                            val id = user.id ?: user.pkId?.toString() ?: return@mapNotNull null
-                            StoryUser(
-                                id = id,
-                                username = user.username,
-                                profilePicUrl = user.profilePicUrl,
-                                isVerified = user.isVerified == true
-                            )
-                        } ?: emptyList()
+                    val newActiveStories = response.toActiveStoryUsers()
 
                     storyDataset.addAll(newActiveStories)
                     _storyList.update { UiState.Success(storyDataset.toList()) }
@@ -298,17 +280,7 @@ class HomeViewModel(
         viewModelScope.launch {
             _searchResults.update { UiState.Loading }
             val result = makeApiCall {
-                val response = userRepository.searchUsersByQuery(query)
-                response.allUsers.mapNotNull { data ->
-                    val user = data.user ?: return@mapNotNull null
-                    val userId = user.userId ?: return@mapNotNull null
-                    StoryUser(
-                        id = userId,
-                        username = user.username,
-                        profilePicUrl = user.profilePicUrl,
-                        isVerified = user.isVerified == true
-                    )
-                }
+                userRepository.searchUsersByQuery(query).toStoryUsers()
             }
             if (result.isFailure) {
                 logger.e(

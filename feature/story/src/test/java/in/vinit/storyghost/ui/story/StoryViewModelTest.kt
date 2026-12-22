@@ -5,6 +5,8 @@ import `in`.vinit.storyghost.core.common.Logger
 import `in`.vinit.storyghost.core.common.storage.LocalStorage
 import `in`.vinit.storyghost.core.play.InAppReviewManager
 import `in`.vinit.storyghost.data.downloads.DownloadsRepository
+import `in`.vinit.storyghost.data.model.StoryMediaUiModel
+import `in`.vinit.storyghost.data.model.toUiModel
 import `in`.vinit.storyghost.data.model.UserStoryResponse
 import `in`.vinit.storyghost.data.model.UserStoryResponse.ReelsMedia
 import `in`.vinit.storyghost.data.model.UserStoryResponse.ReelsMedia.Item
@@ -91,8 +93,9 @@ class StoryViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state is UiState.Success)
         val reel = (state as UiState.Success).data
-        assertEquals(mockItems, reel.items)
-        assertEquals(mockUser, reel.user)
+        assertEquals(mockItems.map { it.toUiModel() }, reel.items)
+        assertEquals(mockUser.username, reel.user.username)
+        assertEquals(mockUser.id, reel.user.id)
     }
 
     @Test
@@ -124,7 +127,7 @@ class StoryViewModelTest {
             coVerify(exactly = 1) { storyRepository.getStoryByUserId(userId) }
             val state = viewModel.uiState.value
             assertTrue(state is UiState.Success)
-            assertEquals(mockItems, (state as UiState.Success).data.items)
+            assertEquals(mockItems.map { it.toUiModel() }, (state as UiState.Success).data.items)
         }
 
     @Test
@@ -201,7 +204,7 @@ class StoryViewModelTest {
 
             val state = viewModel.uiState.value
             assertTrue(state is UiState.Success)
-            assertEquals(listOf(item3, item2, item1), (state as UiState.Success).data.items)
+            assertEquals(listOf(item3.toUiModel(), item2.toUiModel(), item1.toUiModel()), (state as UiState.Success).data.items)
         }
 
     @Test
@@ -243,7 +246,7 @@ class StoryViewModelTest {
             )
         )
         val onSuccess: () -> Unit = {}
-        viewModel.downloadStory(item, "ghost_hunter", onSuccess)
+        viewModel.downloadStory(item.toUiModel(), "ghost_hunter", onSuccess)
         coVerify(exactly = 1) {
             downloadsRepository.downloadFile(
                 "https://example.com/photo.jpg",
@@ -266,7 +269,7 @@ class StoryViewModelTest {
             )
         )
         val onSuccess: () -> Unit = {}
-        viewModel.downloadStory(item, null, onSuccess)
+        viewModel.downloadStory(item.toUiModel(), null, onSuccess)
         coVerify(exactly = 1) {
             downloadsRepository.downloadFile(
                 "https://example.com/photo2.jpg",
@@ -309,7 +312,7 @@ class StoryViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state is UiState.Success)
         val reel = (state as UiState.Success).data
-        assertEquals(mockItems, reel.items)
+        assertEquals(mockItems.map { it.toUiModel() }, reel.items)
         assertEquals(userId, reel.id)
     }
 }

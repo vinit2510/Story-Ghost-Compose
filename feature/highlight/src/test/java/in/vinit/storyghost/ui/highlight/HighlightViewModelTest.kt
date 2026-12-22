@@ -71,7 +71,7 @@ class HighlightViewModelTest {
         assertEquals(1, data.size)
         assertEquals("highlight:123", data[0].id)
         assertEquals("Summer Vacation", data[0].title)
-        assertEquals("https://example.com/cover.jpg", data[0].coverMedia?.croppedImageVersion?.url)
+        assertEquals("https://example.com/cover.jpg", data[0].coverUrl)
     }
 
     @Test

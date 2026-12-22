@@ -25,3 +25,27 @@ data class FollowingResponse(
         @SerializedName("is_verified") val isVerified: Boolean? = null
     )
 }
+
+/**
+ * Maps [FollowingResponse.User] DTO to [StoryUser].
+ */
+fun FollowingResponse.User.toStoryUser(): StoryUser? {
+    val resolvedId = id ?: pkId?.toString() ?: pk?.toString() ?: return null
+    return StoryUser(
+        id = resolvedId,
+        username = username,
+        profilePicUrl = profilePicUrl,
+        isVerified = isVerified ?: false
+    )
+}
+
+/**
+ * Maps users with active stories from [FollowingResponse] to a list of [StoryUser].
+ */
+fun FollowingResponse.toActiveStoryUsers(): List<StoryUser> {
+    return users
+        ?.filter { (it.latestReelMedia ?: 0L) != 0L }
+        ?.mapNotNull { it.toStoryUser() }
+        ?: emptyList()
+}
+
