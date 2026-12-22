@@ -184,7 +184,7 @@ class StoryViewModelTest {
         }
 
     @Test
-    fun `loadStories with isHighlight true reverses items to match chronological order`() =
+    fun `loadStories with isHighlight true preserves chronological order from native API`() =
         runTest {
             val highlightId = "highlight_999"
             val item1 = Item(id = "item_1", mediaType = 1)
@@ -204,7 +204,7 @@ class StoryViewModelTest {
 
             val state = viewModel.uiState.value
             assertTrue(state is UiState.Success)
-            assertEquals(listOf(item3.toUiModel(), item2.toUiModel(), item1.toUiModel()), (state as UiState.Success).data.items)
+            assertEquals(listOf(item1.toUiModel(), item2.toUiModel(), item3.toUiModel()), (state as UiState.Success).data.items)
         }
 
     @Test

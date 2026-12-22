@@ -122,8 +122,7 @@ class StoryViewModel(
             result.fold(
                 onSuccess = { data ->
                     val reel = data.toUiModel()
-                    val reversedReel = reel.copy(items = reel.items.reversed())
-                    _uiState.update { UiState.Success(reversedReel) }
+                    _uiState.update { UiState.Success(reel) }
                 },
                 onFailure = { ex ->
                     logger.e(TAG, "loadHighlightStory: Failed to load highlight $highlightId", ex)
