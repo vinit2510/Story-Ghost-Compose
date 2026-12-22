@@ -22,7 +22,7 @@ data class UserProfileUiModel(
 fun UserInfoResponse.toUiModel(): UserProfileUiModel {
     val u = user
     return UserProfileUiModel(
-        id = u?.id ?: u?.pk?.toString().orEmpty(),
+        id = u?.id.orEmpty(),
         username = u?.username.orEmpty(),
         fullName = u?.fullName.orEmpty(),
         profilePicUrl = u?.profilePicUrl.orEmpty(),

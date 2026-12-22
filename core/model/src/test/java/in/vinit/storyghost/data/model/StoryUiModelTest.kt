@@ -11,7 +11,7 @@ class StoryUiModelTest {
     fun `toUiModel maps photo item with candidates correctly`() {
         val item = UserStoryResponse.ReelsMedia.Item(
             id = "photo_123",
-            pk = "photo_123",
+            pk = 123L,
             mediaType = 1,
             takenAt = 1700000000L,
             imageVersions2 = UserStoryResponse.ImageVersions(
@@ -34,7 +34,7 @@ class StoryUiModelTest {
     fun `toUiModel maps video item with videoVersions correctly`() {
         val item = UserStoryResponse.ReelsMedia.Item(
             id = "video_456",
-            pk = "video_456",
+            pk = 456L,
             mediaType = 2,
             takenAt = 1700000001L,
             videoVersions = listOf(

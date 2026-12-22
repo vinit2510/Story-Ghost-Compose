@@ -75,8 +75,8 @@ class StoryViewModelTest {
             profilePicUrl = "https://example.com/pic.jpg"
         )
         val mockResponse = UserStoryResponse(
-            reelsMedia = listOf(
-                ReelsMedia(
+            reels = mapOf(
+                userId to ReelsMedia(
                     id = userId,
                     user = mockUser,
                     items = mockItems
@@ -106,8 +106,8 @@ class StoryViewModelTest {
                 Item(id = "item_1", mediaType = 1)
             )
             val mockResponse = UserStoryResponse(
-                reelsMedia = listOf(
-                    ReelsMedia(
+                reels = mapOf(
+                    userId to ReelsMedia(
                         items = mockItems
                     )
                 )
@@ -134,8 +134,8 @@ class StoryViewModelTest {
     fun `loadStories re-fetches when previous load resulted in error`() = runTest {
         val userId = "12345"
         val mockResponse = UserStoryResponse(
-            reelsMedia = listOf(
-                ReelsMedia(
+            reels = mapOf(
+                userId to ReelsMedia(
                     items = emptyList()
                 )
             )
@@ -163,8 +163,8 @@ class StoryViewModelTest {
         runTest {
             val highlightId = "highlight_999"
             val mockResponse = UserStoryResponse(
-                reelsMedia = listOf(
-                    ReelsMedia(
+                reels = mapOf(
+                    highlightId to ReelsMedia(
                         items = emptyList()
                     )
                 )
@@ -191,8 +191,8 @@ class StoryViewModelTest {
             val item2 = Item(id = "item_2", mediaType = 2)
             val item3 = Item(id = "item_3", mediaType = 1)
             val mockResponse = UserStoryResponse(
-                reelsMedia = listOf(
-                    ReelsMedia(
+                reels = mapOf(
+                    highlightId to ReelsMedia(
                         items = listOf(item1, item2, item3)
                     )
                 )

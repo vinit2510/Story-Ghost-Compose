@@ -39,26 +39,14 @@ class UserRepositoryTest {
     @Test
     fun `searchUsersByQuery delegates to API with query string`() = runTest {
         val query = "test_user"
-        val expectedResponse = SearchUserResponse(list = emptyList())
+        val expectedResponse = SearchUserResponse(users = emptyList())
 
-        coEvery {
-            api.searchUsersByQuery(
-                query = query,
-                context = "blended",
-                searchSurface = "top_search_page"
-            )
-        } returns expectedResponse
+        coEvery { api.searchUsersByQuery(query = query) } returns expectedResponse
 
         val result = repository.searchUsersByQuery(query)
 
         assertNotNull(result)
         assertEquals(expectedResponse, result)
-        coVerify(exactly = 1) {
-            api.searchUsersByQuery(
-                query = query,
-                context = "blended",
-                searchSurface = "top_search_page"
-            )
-        }
+        coVerify(exactly = 1) { api.searchUsersByQuery(query = query) }
     }
 }
