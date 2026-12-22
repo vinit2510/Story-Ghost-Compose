@@ -7,10 +7,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
+import java.net.URLDecoder
 import java.util.Base64
 
-private const val IG_APP_ID = "1217981644879628"
-private const val IG_CAPABILITIES = "360f/7f"
+private const val IG_APP_ID = "567067343352427"
+private const val IG_CAPABILITIES = "36789ff"
+private const val IG_CONNECTION_TYPE = "WIFI"
+private const val IG_WWW_CLAIM = "0"
 
 /**
  * OkHttp [Interceptor] that injects authenticated session headers into outgoing network requests.
@@ -66,15 +69,25 @@ class LoginInterceptor(
             requestBuilder.header("Cookie", cookie.sanitizeHeader())
         }
         if (!csrfToken.isNullOrEmpty()) {
-            requestBuilder.header("X-Csrftoken", csrfToken.sanitizeHeader())
+            requestBuilder.header("X-CSRFToken", csrfToken.sanitizeHeader())
         }
         requestBuilder.header("User-Agent", userAgent.sanitizeHeader())
         requestBuilder.header("X-IG-App-ID", IG_APP_ID)
         requestBuilder.header("X-IG-Capabilities", IG_CAPABILITIES)
+        requestBuilder.header("X-IG-Connection-Type", IG_CONNECTION_TYPE)
+        requestBuilder.header("X-IG-WWW-Claim", IG_WWW_CLAIM)
+
+        val androidId = "android-" + (userId ?: "device")
+        requestBuilder.header("X-IG-Android-ID", androidId)
 
         if (!userId.isNullOrEmpty() && !sessionId.isNullOrEmpty()) {
             try {
-                val authJson = """{"ds_user_id":"$userId","sessionid":"$sessionId"}"""
+                val decodedSessionId = try {
+                    URLDecoder.decode(sessionId, "UTF-8")
+                } catch (_: Exception) {
+                    sessionId
+                }
+                val authJson = """{"ds_user_id":"$userId","sessionid":"$decodedSessionId"}"""
                 val encoded = Base64.getEncoder().encodeToString(authJson.toByteArray(Charsets.UTF_8))
                 requestBuilder.header("Authorization", "Bearer IGT:2:$encoded")
             } catch (_: Exception) {

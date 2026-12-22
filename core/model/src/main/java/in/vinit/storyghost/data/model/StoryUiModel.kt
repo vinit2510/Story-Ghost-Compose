@@ -38,7 +38,7 @@ data class StoryMentionUiModel(
 fun UserStoryResponse.ReelsMedia.toUiModel(): StoryReelUiModel {
     val mappedUser = user?.let {
         StoryUser(
-            id = it.id ?: it.pk,
+            id = it.id,
             username = it.username,
             profilePicUrl = it.profilePicUrl,
             isVerified = it.isVerified ?: false
@@ -65,17 +65,20 @@ fun UserStoryResponse.ReelsMedia.Item.toUiModel(): StoryMediaUiModel {
         imageVersions2?.candidates?.firstOrNull()?.url.orEmpty()
     }
 
-    val resolvedMentions = allMentions.map { mention ->
-        StoryMentionUiModel(
-            username = mention.username,
-            fullName = mention.fullName,
-            x = mention.x,
-            y = mention.y
-        )
-    }
+    val resolvedMentions = reelMentions?.mapNotNull { mention ->
+        val username = mention.user?.username
+        if (!username.isNullOrEmpty()) {
+            StoryMentionUiModel(
+                username = username,
+                fullName = mention.user.fullName.orEmpty(),
+                x = mention.x ?: 0.0,
+                y = mention.y ?: 0.0
+            )
+        } else null
+    }.orEmpty()
 
     return StoryMediaUiModel(
-        id = id ?: pk ?: "",
+        id = id.orEmpty(),
         isVideo = isVideo,
         mediaUrl = resolvedUrl,
         takenAt = takenAt,
@@ -84,8 +87,8 @@ fun UserStoryResponse.ReelsMedia.Item.toUiModel(): StoryMediaUiModel {
 }
 
 /**
- * Maps [UserStoryResponse] DTO to [StoryReelUiModel] resolving the first reel.
+ * Maps [UserStoryResponse] DTO to [StoryReelUiModel] resolving the first reel entry.
  */
 fun UserStoryResponse.toUiModel(): StoryReelUiModel {
-    return allReelsMedia.firstOrNull()?.toUiModel() ?: StoryReelUiModel()
+    return reels?.values?.firstOrNull()?.toUiModel() ?: StoryReelUiModel()
 }

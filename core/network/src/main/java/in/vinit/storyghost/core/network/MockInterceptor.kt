@@ -37,7 +37,7 @@ class MockInterceptor(
                 val reelIds = url.queryParameter("reel_ids") ?: ""
                 if (reelIds.contains("highlight:")) "mock_user_highlights.json" else "mock_user_story.json"
             }
-            path.contains("api/v1/fbsearch/topsearch_flat") || path.contains("web/search/topsearch") -> "mock_search_user.json"
+            path.contains("api/v1/users/search") -> "mock_search_user.json"
             path.contains("friendships") && path.contains("following") -> "mock_following.json"
             else -> null
         }

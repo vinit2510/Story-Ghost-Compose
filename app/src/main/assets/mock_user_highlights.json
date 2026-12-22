@@ -1,24 +1,26 @@
 {
-  "reels_media": [
-    {
+  "reels": {
+    "highlight:111111": {
       "id": "highlight:111111",
+      "title": "Adventures",
       "user": {
         "id": "111111",
         "username": "ghost_hunter",
         "profile_pic_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80",
-        "pk": "111111",
+        "pk": 111111,
+        "pk_id": "111111",
         "is_verified": true
       },
       "items": [
         {
-          "id": "highlight_story_1",
-          "pk": "highlight_story_1",
+          "id": "2001_111111",
+          "pk": 2001,
           "media_type": 1,
           "taken_at": 1784557520,
           "user": {
             "id": "111111",
-            "pk": "111111",
-            "is_verified": true
+            "pk": 111111,
+            "is_private": false
           },
           "image_versions2": {
             "candidates": [
@@ -29,33 +31,33 @@
               }
             ]
           },
-          "video_versions": null,
-          "story_bloks_stickers": [
+          "reel_mentions": [
             {
               "x": 0.5,
               "y": 0.4,
               "width": 0.3,
               "height": 0.05,
-              "bloks_sticker": {
-                "sticker_data": {
-                  "ig_mention": {
-                    "username": "spooky_stories",
-                    "full_name": "Spooky Stories Daily"
-                  }
-                }
+              "is_hidden": 0,
+              "display_type": "mention_username",
+              "user": {
+                "id": "222222",
+                "pk": 222222,
+                "pk_id": "222222",
+                "username": "spooky_stories",
+                "full_name": "Spooky Stories Daily"
               }
             }
           ]
         },
         {
-          "id": "highlight_story_2",
-          "pk": "highlight_story_2",
+          "id": "2002_111111",
+          "pk": 2002,
           "media_type": 2,
           "taken_at": 1784557620,
           "user": {
             "id": "111111",
-            "pk": "111111",
-            "is_verified": true
+            "pk": 111111,
+            "is_private": false
           },
           "image_versions2": {
             "candidates": [
@@ -72,10 +74,11 @@
               "type": 101
             }
           ],
-          "story_bloks_stickers": []
+          "reel_mentions": []
         }
       ]
     }
-  ],
+  },
+  "should_pin_ai_content_label": false,
   "status": "ok"
 }

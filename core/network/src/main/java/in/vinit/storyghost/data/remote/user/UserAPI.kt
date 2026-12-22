@@ -23,17 +23,13 @@ interface UserAPI {
     ): UserInfoResponse
 
     /**
-     * Searches users matching a query string via Instagram top search endpoint.
+     * Searches users matching a query string via Instagram native user search endpoint.
      *
      * @param query The search query string (username or name).
-     * @param context The search context, defaults to "blended".
-     * @param searchSurface The search surface, defaults to "top_search_page".
      * @return [SearchUserResponse] containing matching user search results.
      */
-    @GET("api/v1/fbsearch/topsearch_flat/")
+    @GET("api/v1/users/search/")
     suspend fun searchUsersByQuery(
-        @Query("query") query: String,
-        @Query("context") context: String = "blended",
-        @Query("search_surface") searchSurface: String = "top_search_page"
+        @Query("q") query: String
     ): SearchUserResponse
 }

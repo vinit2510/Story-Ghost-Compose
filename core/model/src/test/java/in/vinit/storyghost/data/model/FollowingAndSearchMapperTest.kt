@@ -42,16 +42,14 @@ class FollowingAndSearchMapperTest {
     @Test
     fun `toStoryUsers maps SearchUserResponse correctly`() {
         val response = SearchUserResponse(
-            list = listOf(
-                SearchUserResponse.Data(
-                    user = SearchUserResponse.Data.User(
-                        id = "search_1",
-                        username = "found_user",
-                        profilePicUrl = "https://example.com/search.jpg",
-                        isVerified = true
-                    )
+            users = listOf(
+                SearchUserResponse.User(
+                    id = "search_1",
+                    username = "found_user",
+                    profilePicUrl = "https://example.com/search.jpg",
+                    isVerified = true
                 ),
-                SearchUserResponse.Data(user = null)
+                SearchUserResponse.User(id = null, username = "missing_id")
             )
         )
 
