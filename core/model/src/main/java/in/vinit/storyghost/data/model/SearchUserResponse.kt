@@ -34,3 +34,23 @@ data class SearchUserResponse(
         }
     }
 }
+
+/**
+ * Maps [SearchUserResponse.Data.User] DTO to [StoryUser].
+ */
+fun SearchUserResponse.Data.User.toStoryUser(): StoryUser? {
+    val resolvedId = userId ?: return null
+    return StoryUser(
+        id = resolvedId,
+        username = username,
+        profilePicUrl = profilePicUrl,
+        isVerified = isVerified ?: false
+    )
+}
+
+/**
+ * Maps search results from [SearchUserResponse] to a list of [StoryUser].
+ */
+fun SearchUserResponse.toStoryUsers(): List<StoryUser> {
+    return allUsers.mapNotNull { it.user?.toStoryUser() }
+}

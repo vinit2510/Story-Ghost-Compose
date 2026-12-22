@@ -40,8 +40,41 @@ data class UserStoryResponse(
             @SerializedName("user") val user: ItemUser? = null,
             @SerializedName("image_versions2") val imageVersions2: ImageVersions? = null,
             @SerializedName("video_versions") val videoVersions: List<VideoVersion>? = null,
-            @SerializedName("story_bloks_stickers") val storyBloksStickers: List<StoryBloksSticker>? = null
+            @SerializedName("story_bloks_stickers") val storyBloksStickers: List<StoryBloksSticker>? = null,
+            @SerializedName("reel_mentions") val reelMentions: List<ReelMention>? = null
         ) {
+            /**
+             * Resolves mentions from native [reelMentions] or legacy fallback [storyBloksStickers].
+             */
+            val allMentions: List<StoryMention>
+                get() {
+                    val fromNative = reelMentions?.mapNotNull { mention ->
+                        val username = mention.user?.username
+                        if (!username.isNullOrEmpty()) {
+                            StoryMention(
+                                username = username,
+                                fullName = mention.user.fullName.orEmpty(),
+                                x = mention.x,
+                                y = mention.y
+                            )
+                        } else null
+                    }
+                    if (!fromNative.isNullOrEmpty()) return fromNative
+
+                    return storyBloksStickers?.mapNotNull { sticker ->
+                        val igMention = sticker.bloksSticker?.stickerData?.igMention
+                        val username = igMention?.username
+                        if (!username.isNullOrEmpty()) {
+                            StoryMention(
+                                username = username,
+                                fullName = igMention.fullName.orEmpty(),
+                                x = sticker.x,
+                                y = sticker.y
+                            )
+                        } else null
+                    }.orEmpty()
+                }
+
             @Immutable
             data class ItemUser(
                 @SerializedName("id") val id: String? = null,
@@ -80,6 +113,24 @@ data class UserStoryResponse(
     data class VideoVersion(
         @SerializedName("url") val url: String? = null,
         @SerializedName("type") val type: Int? = null
+    )
+
+    @Immutable
+    data class StoryMention(
+        val username: String,
+        val fullName: String = "",
+        val x: Double = 0.0,
+        val y: Double = 0.0
+    )
+
+    @Immutable
+    data class ReelMention(
+        @SerializedName("x") val x: Double = 0.0,
+        @SerializedName("y") val y: Double = 0.0,
+        @SerializedName("width") val width: Double = 0.0,
+        @SerializedName("height") val height: Double = 0.0,
+        @SerializedName("rotation") val rotation: Double = 0.0,
+        @SerializedName("user") val user: User? = null
     )
 
     @Immutable

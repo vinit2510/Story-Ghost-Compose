@@ -8,6 +8,8 @@ import `in`.vinit.storyghost.core.common.storage.LocalStorage
 import `in`.vinit.storyghost.core.network.makeApiCall
 import `in`.vinit.storyghost.core.ui.R
 import `in`.vinit.storyghost.data.model.UserInfoResponse
+import `in`.vinit.storyghost.data.model.UserProfileUiModel
+import `in`.vinit.storyghost.data.model.toUiModel
 import `in`.vinit.storyghost.data.user.UserRepository
 import `in`.vinit.storyghost.ui.UiState
 import `in`.vinit.storyghost.ui.UiText
@@ -25,7 +27,7 @@ class LogoutDialogViewModel(
     private val logger: Logger
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<UiState<UserInfoResponse?>>(UiState.Loading)
+    private val _uiState = MutableStateFlow<UiState<UserProfileUiModel?>>(UiState.Loading)
     val uiState = _uiState.asStateFlow()
 
     init {
@@ -99,7 +101,7 @@ class LogoutDialogViewModel(
                     )
                 }
             }
-            _uiState.value = UiState.Success(user)
+            _uiState.value = UiState.Success(user?.toUiModel())
         }
     }
 

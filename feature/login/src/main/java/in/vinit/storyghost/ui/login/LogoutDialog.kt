@@ -32,7 +32,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import `in`.vinit.storyghost.core.ui.R
-import `in`.vinit.storyghost.data.model.UserInfoResponse
+import `in`.vinit.storyghost.data.model.UserProfileUiModel
 import `in`.vinit.storyghost.ui.UiState
 import `in`.vinit.storyghost.ui.component.PrimaryButton
 import `in`.vinit.storyghost.ui.theme.StoryGhostTheme
@@ -99,7 +99,7 @@ fun LogoutDialog(
 
 @Composable
 fun LogoutDialogContent(
-    user: UserInfoResponse?,
+    user: UserProfileUiModel?,
     onLogoutClick: () -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier
@@ -124,14 +124,12 @@ fun LogoutDialogContent(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            val displayUser = user?.user
-
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data(displayUser?.profilePicUrl)
+                    .data(user?.profilePicUrl)
                     .crossfade(true)
                     .build(),
-                contentDescription = displayUser?.username,
+                contentDescription = user?.username,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .padding(top = 20.dp)
@@ -142,7 +140,7 @@ fun LogoutDialogContent(
                 error = painterResource(R.drawable.avatar_instagram_user)
             )
 
-            val username = displayUser?.username
+            val username = user?.username
             if (!username.isNullOrBlank()) {
                 Text(
                     text = "@$username",
@@ -152,7 +150,7 @@ fun LogoutDialogContent(
                 )
             }
 
-            val fullName = displayUser?.fullName
+            val fullName = user?.fullName
             if (!fullName.isNullOrBlank()) {
                 Text(
                     text = fullName,
@@ -182,13 +180,11 @@ fun LogoutDialogContent(
 private fun LogoutDialogPreview() {
     StoryGhostTheme {
         LogoutDialogContent(
-            user = UserInfoResponse(
-                user = UserInfoResponse.User(
-                    id = "1",
-                    username = "instagram",
-                    fullName = "Instagram User",
-                    profilePicUrl = ""
-                )
+            user = UserProfileUiModel(
+                id = "1",
+                username = "instagram",
+                fullName = "Instagram User",
+                profilePicUrl = ""
             ),
             onLogoutClick = {},
             onDismissRequest = {}
