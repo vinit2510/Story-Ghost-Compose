@@ -98,6 +98,64 @@ class UserStoryResponseTest {
     }
 
     @Test
+    fun `skips transient sticker and comment fields even when json types drift`() {
+        val json = """
+            {
+              "reels": {
+                "123456": {
+                  "id": 123456,
+                  "media_count": "unexpected_string",
+                  "items": [
+                    {
+                      "id": "9000000000000003_123456",
+                      "pk": 9000000000000003,
+                      "media_type": 1,
+                      "story_music_stickers": [
+                        {
+                          "x": 0.5,
+                          "y": 0.72,
+                          "width": "unexpected_string",
+                          "height": 0.26585820895522,
+                          "rotation": -12.5
+                        }
+                      ],
+                      "story_feed_media": [
+                        {
+                          "rotation": 3.25
+                        }
+                      ],
+                      "story_link_stickers": [
+                        {
+                          "rotation": 1.75
+                        }
+                      ],
+                      "story_comments": [
+                        {
+                          "created_at": "not_a_timestamp"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "status": "ok"
+            }
+        """.trimIndent()
+
+        val response = gson.fromJson(json, UserStoryResponse::class.java)
+        val reel = response.reels?.get("123456")
+        assertNotNull(reel)
+        assertNull(reel?.mediaCount)
+        val item = reel?.items?.first()
+        assertNotNull(item)
+        assertEquals("9000000000000003_123456", item?.id)
+        assertNull(item?.storyMusicStickers)
+        assertNull(item?.storyFeedMedia)
+        assertNull(item?.storyLinkStickers)
+        assertNull(item?.storyComments)
+    }
+
+    @Test
     fun `empty response has null reels`() {
         val emptyResponse = UserStoryResponse()
         assertNull(emptyResponse.reels)
