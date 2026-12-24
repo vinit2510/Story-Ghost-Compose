@@ -98,6 +98,66 @@ class UserStoryResponseTest {
     }
 
     @Test
+    fun `parses fractional geometry values on music, feed media, and link stickers`() {
+        val json = """
+            {
+              "reels": {
+                "123456": {
+                  "id": 123456,
+                  "items": [
+                    {
+                      "id": "9000000000000003_123456",
+                      "pk": 9000000000000003,
+                      "media_type": 1,
+                      "story_music_stickers": [
+                        {
+                          "x": 0.5,
+                          "y": 0.72,
+                          "width": 0.6421,
+                          "height": 0.26585820895522,
+                          "rotation": -12.5
+                        }
+                      ],
+                      "story_feed_media": [
+                        {
+                          "x": 0.5,
+                          "y": 0.5,
+                          "width": 0.8,
+                          "height": 0.6,
+                          "rotation": 3.25
+                        }
+                      ],
+                      "story_link_stickers": [
+                        {
+                          "x": 0.5,
+                          "y": 0.85,
+                          "width": 0.55,
+                          "height": 0.08,
+                          "rotation": 1.75
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "status": "ok"
+            }
+        """.trimIndent()
+
+        val response = gson.fromJson(json, UserStoryResponse::class.java)
+        val item = response.reels?.get("123456")?.items?.first()
+        assertNotNull(item)
+
+        val music = item?.storyMusicStickers?.first()
+        assertEquals(0.26585820895522, music?.height ?: 0.0, 0.0000001)
+        assertEquals(0.6421, music?.width ?: 0.0, 0.0001)
+        assertEquals(-12.5, music?.rotation ?: 0.0, 0.001)
+
+        assertEquals(3.25, item?.storyFeedMedia?.first()?.rotation ?: 0.0, 0.001)
+        assertEquals(1.75, item?.storyLinkStickers?.first()?.rotation ?: 0.0, 0.001)
+    }
+
+    @Test
     fun `empty response has null reels`() {
         val emptyResponse = UserStoryResponse()
         assertNull(emptyResponse.reels)

@@ -1,5 +1,6 @@
 package `in`.vinit.storyghost.data.model
 
+import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -60,5 +61,29 @@ class HighlightUiModelTest {
         assertEquals(2, list.size)
         assertEquals("H1", list[0].title)
         assertEquals("H2", list[1].title)
+    }
+
+    @Test
+    fun `HighlightsResponse deserializes ranked positions beyond Int32 range`() {
+        val json = """
+            {
+              "tray": [
+                {
+                  "id": "highlight:123",
+                  "ranked_position": -2200000000,
+                  "seen_ranked_position": -2200000000,
+                  "updated_timestamp": 2200000000
+                }
+              ],
+              "status": "ok"
+            }
+        """.trimIndent()
+
+        val response = Gson().fromJson(json, HighlightsResponse::class.java)
+        val item = response.tray?.first()
+
+        assertEquals(-2200000000L, item?.rankedPosition)
+        assertEquals(-2200000000L, item?.seenRankedPosition)
+        assertEquals(2200000000L, item?.updatedTimestamp)
     }
 }
